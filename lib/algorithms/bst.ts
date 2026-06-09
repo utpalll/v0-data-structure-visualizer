@@ -237,6 +237,32 @@ function animateDelete(rootRef: { root: BNode | null }, value: number, avl: bool
     return;
   }
 
+  // Describe which deletion case applies before mutating the tree.
+  const target = cur!;
+  if (!target.left && !target.right) {
+    steps.push(snapshot(rootRef.root, `${value} is a leaf node — remove it directly.`, { active: target }));
+  } else if (!target.left || !target.right) {
+    const child = (target.left ?? target.right)!;
+    steps.push(
+      snapshot(rootRef.root, `${value} has one child (${child.value}) — replace it with that child.`, { active: target })
+    );
+  } else {
+    let succ = target.right;
+    while (succ.left) succ = succ.left;
+    steps.push(
+      snapshot(rootRef.root, `${value} has two children — find its in-order successor (${succ.value}), the smallest value in the right subtree.`, {
+        active: target,
+        found: succ,
+      })
+    );
+    steps.push(
+      snapshot(rootRef.root, `Copy ${succ.value} into the node and delete the original ${succ.value} from the right subtree.`, {
+        active: target,
+        found: succ,
+      })
+    );
+  }
+
   rootRef.root = bstDelete(rootRef.root, value);
 
   if (avl) {
