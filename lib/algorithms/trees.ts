@@ -3,7 +3,7 @@ import { TreeNode, TreeStep } from "./types";
 export function runTreeAlgo(algoId: string, nodeCount: number = 7, customValues?: number[]): TreeStep[] {
   const steps: TreeStep[] = [];
   const valuesToUse = customValues && customValues.length > 0 ? customValues : undefined;
-  const tree = createSampleBinaryTree(Math.min(9, Math.max(1, nodeCount)), valuesToUse);
+  const tree = createSampleBinaryTree(Math.min(31, Math.max(1, nodeCount)), valuesToUse);
 
   if (algoId === "tree-bfs") {
     return simulateBFS(tree, steps);
@@ -27,18 +27,24 @@ export function runTreeAlgo(algoId: string, nodeCount: number = 7, customValues?
 function createSampleBinaryTree(count: number, customValues?: number[]): TreeNode[] {
   const nodes: TreeNode[] = [];
   let nodeValues: number[];
-  
+
   if (customValues && customValues.length > 0) {
     nodeValues = customValues.slice(0, Math.max(1, count));
   } else {
-    nodeValues = [4, 2, 6, 1, 3, 5, 7, 8, 9].slice(0, Math.max(1, count));
+    nodeValues = Array.from({ length: Math.max(1, count) }, () => Math.floor(Math.random() * 99) + 1);
   }
+
+  // Deepest level present determines how wide the canvas needs to be so nodes never overlap.
+  const maxDepth = Math.floor(Math.log2(nodeValues.length));
+  const slotsAtDeepest = Math.pow(2, maxDepth);
+  const slotWidth = 70;
+  const totalWidth = slotsAtDeepest * slotWidth;
 
   for (let i = 0; i < nodeValues.length; i++) {
     const depth = Math.floor(Math.log2(i + 1));
     const levelCount = Math.pow(2, depth);
     const posInLevel = (i + 1) - Math.pow(2, depth); // 0-based index within its level
-    const x = 50 + ((posInLevel + 0.5) / levelCount) * 600;
+    const x = 50 + ((posInLevel + 0.5) / levelCount) * totalWidth;
     const y = 50 + depth * 90;
 
     nodes.push({

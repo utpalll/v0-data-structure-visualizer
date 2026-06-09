@@ -43,32 +43,35 @@ export default function LinkedListVisualizer({
         .split(",")
         .map((v) => parseInt(v.trim()))
         .filter((v) => !isNaN(v))
-        .slice(0, 20);
+        .slice(0, 30);
     }
     return Array.from({ length: listSize }, () =>
       Math.floor(Math.random() * 100) + 1
     );
   }, [listSize, useCustom, customValues]);
 
-  // Run algorithm
-  const runAlgorithm = useCallback(() => {
-    const values = generateValues();
+  // Run algorithm. Pass explicit overrides to bypass the current config (used by Random).
+  const runAlgorithm = useCallback((override?: { values?: number[]; position?: number; insertValue?: number; searchValue?: number }) => {
+    const values = override?.values ?? generateValues();
+    const pos = override?.position ?? position;
+    const insVal = override?.insertValue ?? insertValue;
+    const searchVal = override?.searchValue ?? searchValue;
     let newSteps: LinkedListStep[] = [];
 
     if (llType === "singly") {
-      if (operation === "insert") newSteps = singlyInsert(values, position, insertValue);
-      else if (operation === "delete") newSteps = singlyDelete(values, position);
-      else if (operation === "search") newSteps = singlySearch(values, searchValue);
+      if (operation === "insert") newSteps = singlyInsert(values, pos, insVal);
+      else if (operation === "delete") newSteps = singlyDelete(values, pos);
+      else if (operation === "search") newSteps = singlySearch(values, searchVal);
       else if (operation === "reverse") newSteps = singlyReverse(values);
     } else if (llType === "doubly") {
-      if (operation === "insert") newSteps = doublyInsert(values, position, insertValue);
-      else if (operation === "delete") newSteps = doublyDelete(values, position);
-      else if (operation === "search") newSteps = doublySearch(values, searchValue);
+      if (operation === "insert") newSteps = doublyInsert(values, pos, insVal);
+      else if (operation === "delete") newSteps = doublyDelete(values, pos);
+      else if (operation === "search") newSteps = doublySearch(values, searchVal);
       else if (operation === "reverse") newSteps = doublyReverse(values);
     } else if (llType === "circular") {
-      if (operation === "insert") newSteps = circularInsert(values, position, insertValue);
-      else if (operation === "delete") newSteps = circularDelete(values, position);
-      else if (operation === "search") newSteps = circularSearch(values, searchValue);
+      if (operation === "insert") newSteps = circularInsert(values, pos, insVal);
+      else if (operation === "delete") newSteps = circularDelete(values, pos);
+      else if (operation === "search") newSteps = circularSearch(values, searchVal);
       else if (operation === "reverse") newSteps = circularReverse(values);
     }
 
@@ -76,6 +79,35 @@ export default function LinkedListVisualizer({
     setCurrentStep(0);
     setIsPlaying(false);
   }, [llType, operation, listSize, position, insertValue, searchValue, generateValues]);
+
+  // Generate a random list (random size + random values) and immediately run.
+  const handleRandom = useCallback(() => {
+    const size = Math.floor(Math.random() * 13) + 4; // 4..16 nodes
+    const values = Array.from({ length: size }, () => Math.floor(Math.random() * 100) + 1);
+    const override: { values: number[]; position?: number; insertValue?: number; searchValue?: number } = { values };
+    setUseCustom(false);
+    setListSize(size);
+    // For search, target an existing value half the time for a satisfying demo.
+    if (operation === "search") {
+      const sv = Math.random() < 0.5 ? values[Math.floor(Math.random() * values.length)] : Math.floor(Math.random() * 100) + 1;
+      setSearchValue(sv);
+      override.searchValue = sv;
+    }
+    if (operation === "insert") {
+      const p = Math.floor(Math.random() * (size + 1));
+      const v = Math.floor(Math.random() * 100) + 1;
+      setPosition(p);
+      setInsertValue(v);
+      override.position = p;
+      override.insertValue = v;
+    }
+    if (operation === "delete") {
+      const p = Math.floor(Math.random() * size);
+      setPosition(p);
+      override.position = p;
+    }
+    runAlgorithm(override);
+  }, [operation, runAlgorithm]);
 
   // Animation loop
   useEffect(() => {
@@ -253,6 +285,10 @@ export default function LinkedListVisualizer({
 
   if (!mounted) return null;
 
+  // Canvas must be wide enough to fit the widest step (positions: startX 70 + i*100, radius 45).
+  const maxNodes = steps.reduce((m, s) => Math.max(m, s.nodes.length), 0);
+  const canvasWidth = Math.max(1100, 70 + maxNodes * 100 + 60);
+
   return (
     <div className="space-y-4">
       {/* Configuration */}
@@ -308,7 +344,7 @@ export default function LinkedListVisualizer({
             <input
               type="range"
               min="3"
-              max="10"
+              max="16"
               value={listSize}
               onChange={(e) => setListSize(parseInt(e.target.value))}
               className="w-full"
@@ -374,12 +410,21 @@ export default function LinkedListVisualizer({
           )}
         </div>
 
-        <button
-          onClick={runAlgorithm}
-          className="w-full px-4 py-2 bg-primary text-primary-foreground rounded text-sm font-mono hover:bg-primary/90"
-        >
-          Run Algorithm
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => runAlgorithm()}
+            className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded text-sm font-mono hover:bg-primary/90"
+          >
+            Run Algorithm
+          </button>
+          <button
+            onClick={handleRandom}
+            className="px-4 py-2 bg-background border border-border text-foreground rounded text-sm font-mono hover:bg-secondary"
+            title="Generate a random list"
+          >
+            Random
+          </button>
+        </div>
       </div>
 
       {/* Canvas Visualization */}
@@ -387,7 +432,7 @@ export default function LinkedListVisualizer({
         <>
           <canvas
             ref={canvasRef}
-            width={1100}
+            width={canvasWidth}
             height={400}
             className="w-full border border-border rounded-lg bg-background"
           />
