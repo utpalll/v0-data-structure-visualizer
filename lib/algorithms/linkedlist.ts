@@ -2,8 +2,8 @@ import { LinkedListStep, LLNode, LinkedListConfig } from "./llTypes";
 
 // Helper to generate node positions in a row
 function generateNodePositions(count: number): Array<{ x: number; y: number }> {
-  const spacing = 80;
-  const startX = 60;
+  const spacing = 100;
+  const startX = 70;
   return Array.from({ length: count }, (_, i) => ({
     x: startX + i * spacing,
     y: 200,
@@ -215,7 +215,7 @@ export function singlySearch(
           x: positions[idx].x,
           y: positions[idx].y,
         })),
-        description: `Checking node ${i}: value ${v} ≠ ${searchValue}`,
+        description: `Checking node ${i}: value ${values[i]} ≠ ${searchValue}`,
         detail: "Moving to next node...",
         comparisons,
         operations,
@@ -488,7 +488,7 @@ export function doublySearch(
         x: positions[idx].x,
         y: positions[idx].y,
       })),
-      description: `Checking node ${i}: value ${v} ≠ ${searchValue}`,
+      description: `Checking node ${i}: value ${values[i]} ≠ ${searchValue}`,
       detail: "Moving forward to next node...",
       comparisons,
       operations,
@@ -749,7 +749,7 @@ export function circularSearch(
         x: positions[idx].x,
         y: positions[idx].y,
       })),
-      description: `Checking node ${i}: value ${v} ≠ ${searchValue}`,
+      description: `Checking node ${i}: value ${values[i]} ≠ ${searchValue}`,
       detail: `Continuing circular traversal...`,
       comparisons,
       operations,

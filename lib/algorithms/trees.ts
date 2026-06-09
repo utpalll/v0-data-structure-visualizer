@@ -36,10 +36,10 @@ function createSampleBinaryTree(count: number, customValues?: number[]): TreeNod
 
   for (let i = 0; i < nodeValues.length; i++) {
     const depth = Math.floor(Math.log2(i + 1));
-    const posInDepth = (i + 1) - (Math.pow(2, depth) - 1);
-    const maxWidth = Math.pow(2, depth);
-    const x = 50 + ((posInDepth - 1) / maxWidth) * 500;
-    const y = 50 + depth * 100;
+    const levelCount = Math.pow(2, depth);
+    const posInLevel = (i + 1) - Math.pow(2, depth); // 0-based index within its level
+    const x = 50 + ((posInLevel + 0.5) / levelCount) * 600;
+    const y = 50 + depth * 90;
 
     nodes.push({
       id: i,

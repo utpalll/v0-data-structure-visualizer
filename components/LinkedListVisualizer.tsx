@@ -26,7 +26,7 @@ export default function LinkedListVisualizer({
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number>(0);
 
   // Configuration
   const [listSize, setListSize] = useState(7);
@@ -113,8 +113,8 @@ export default function LinkedListVisualizer({
     ctx.fillStyle = "#f8f9fa";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const nodeRadius = 35;
-    const nodeSpacing = 80;
+    const nodeRadius = 45;
+    const nodeSpacing = 100;
 
     // Draw nodes with pointers
     step.nodes.forEach((node, idx) => {
@@ -148,14 +148,14 @@ export default function LinkedListVisualizer({
 
       // Draw value inside node
       ctx.fillStyle = "#1f2937";
-      ctx.font = "bold 18px Arial";
+      ctx.font = "bold 26px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(node.value), node.x, node.y);
 
       // Draw pointer labels
       ctx.fillStyle = "#6b7280";
-      ctx.font = "bold 11px Arial";
+      ctx.font = "bold 12px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
 
@@ -211,21 +211,28 @@ export default function LinkedListVisualizer({
       const lastNode = step.nodes[step.nodes.length - 1];
       const firstNode = step.nodes[0];
 
+      // Start just below the tail node, curve underneath, and end just below the head node
+      const startX = lastNode.x;
+      const startY = lastNode.y + nodeRadius + 4;
+      const endX = firstNode.x;
+      const endY = firstNode.y + nodeRadius + 4;
+      const controlX = (lastNode.x + firstNode.x) / 2;
+      const controlY = Math.max(lastNode.y, firstNode.y) + nodeRadius + 90;
+
       ctx.strokeStyle = "#10b981";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      const controlX = (lastNode.x + firstNode.x) / 2;
-      const controlY = lastNode.y + 80;
-      ctx.quadraticCurveTo(controlX, controlY, firstNode.x, firstNode.y - nodeRadius - 15);
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(controlX, controlY, endX, endY);
       ctx.stroke();
 
-      // Arrow head
-      const angle = Math.atan2((firstNode.y - nodeRadius - 15) - controlY, firstNode.x - controlX);
+      // Arrow head pointing up into the head node, tangent to the curve
+      const angle = Math.atan2(endY - controlY, endX - controlX);
       ctx.fillStyle = "#10b981";
       ctx.beginPath();
-      ctx.moveTo(firstNode.x, firstNode.y - nodeRadius - 15);
-      ctx.lineTo(firstNode.x - 10 * Math.cos(angle - Math.PI / 6), (firstNode.y - nodeRadius - 15) - 10 * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(firstNode.x - 10 * Math.cos(angle + Math.PI / 6), (firstNode.y - nodeRadius - 15) - 10 * Math.sin(angle + Math.PI / 6));
+      ctx.moveTo(endX, endY);
+      ctx.lineTo(endX - 11 * Math.cos(angle - Math.PI / 6), endY - 11 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(endX - 11 * Math.cos(angle + Math.PI / 6), endY - 11 * Math.sin(angle + Math.PI / 6));
       ctx.closePath();
       ctx.fill();
     }
@@ -380,7 +387,7 @@ export default function LinkedListVisualizer({
         <>
           <canvas
             ref={canvasRef}
-            width={800}
+            width={1100}
             height={400}
             className="w-full border border-border rounded-lg bg-background"
           />

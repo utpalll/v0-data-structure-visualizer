@@ -20,7 +20,7 @@ interface Props {
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const needsWeight = (id: string) => ["dijkstra", "prim", "bellman-ford"].includes(id);
 const allowsNegative = (id: string) => id === "bellman-ford";
-const isDirected  = (id: string) => id === "topo";
+const isDirected  = (id: string) => id === "topo" || id === "bellman-ford";
 
 export default function GraphEditor({ config, algoId, onChange, onRun }: Props) {
   const [edgeFrom,   setEdgeFrom]   = useState("0");

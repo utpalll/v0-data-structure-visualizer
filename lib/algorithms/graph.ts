@@ -30,6 +30,31 @@ export function makeDefaultGraph(): { nodes: GraphNode[]; edges: GraphEdge[] } {
   return { nodes, edges };
 }
 
+/** 5-node DIRECTED weighted graph with mixed negative/positive weights for Bellman-Ford.
+ *  Directed so negative edges are meaningful (undirected negatives create instant cycles).
+ *  Contains no negative-weight cycle, so the algorithm terminates with valid shortest paths. */
+export function makeBellmanFordGraph(): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  const nodes: GraphNode[] = [
+    { id: 0, x: 100, y: 240, label: "A", state: "default" },
+    { id: 1, x: 280, y: 110, label: "B", state: "default" },
+    { id: 2, x: 280, y: 370, label: "C", state: "default" },
+    { id: 3, x: 460, y: 110, label: "D", state: "default" },
+    { id: 4, x: 460, y: 370, label: "E", state: "default" },
+  ];
+  const edges: GraphEdge[] = [
+    { from: 0, to: 1, weight: 6,  state: "default", directed: true },
+    { from: 0, to: 2, weight: 7,  state: "default", directed: true },
+    { from: 1, to: 3, weight: 5,  state: "default", directed: true },
+    { from: 1, to: 4, weight: -4, state: "default", directed: true },
+    { from: 1, to: 2, weight: 8,  state: "default", directed: true },
+    { from: 2, to: 3, weight: -3, state: "default", directed: true },
+    { from: 2, to: 4, weight: 9,  state: "default", directed: true },
+    { from: 3, to: 1, weight: -2, state: "default", directed: true },
+    { from: 4, to: 3, weight: 7,  state: "default", directed: true },
+  ];
+  return { nodes, edges };
+}
+
 /** 6-node DAG for topological sort */
 export function makeDAG(): { nodes: GraphNode[]; edges: GraphEdge[] } {
   const nodes: GraphNode[] = [

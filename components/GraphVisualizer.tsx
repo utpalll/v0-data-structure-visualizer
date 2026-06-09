@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ALGORITHMS, GraphNode, GraphEdge, GraphStep } from "@/lib/algorithms/types";
-import { bfsSteps, dfsSteps, dijkstraSteps, bellmanFordSteps, topoSortSteps, primSteps, makeDefaultGraph, makeDAG, layoutNodes } from "@/lib/algorithms/graph";
+import { bfsSteps, dfsSteps, dijkstraSteps, bellmanFordSteps, topoSortSteps, primSteps, makeDefaultGraph, makeDAG, makeBellmanFordGraph, layoutNodes } from "@/lib/algorithms/graph";
 import AlgoInfoPanel from "./AlgoInfoPanel";
 import PlaybackControls from "./PlaybackControls";
 import GraphEditor, { GraphConfig } from "./GraphEditor";
@@ -41,7 +41,11 @@ function buildSteps(algoId: string, cfg: GraphConfig): GraphStep[] {
 }
 
 function makeDefaultConfig(algoId: string): GraphConfig {
-  const base = algoId === "topo" ? makeDAG() : makeDefaultGraph();
+  const base = algoId === "topo"
+    ? makeDAG()
+    : algoId === "bellman-ford"
+      ? makeBellmanFordGraph()
+      : makeDefaultGraph();
   return { ...base, startNode: 0 };
 }
 
@@ -146,7 +150,7 @@ interface Props { algoId: string }
 
 export default function GraphVisualizer({ algoId }: Props) {
   const algo      = ALGORITHMS.find(a => a.id === algoId)!;
-  const isDirected = algoId === "topo";
+  const isDirected = algoId === "topo" || algoId === "bellman-ford";
 
   const [mounted, setMounted]         = useState(false);
   const [config,  setConfig]          = useState<GraphConfig>({ nodes: [], edges: [], startNode: 0 });
