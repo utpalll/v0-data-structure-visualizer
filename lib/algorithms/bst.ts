@@ -56,6 +56,7 @@ function layout(root: BNode | null): { nodes: TreeNode[]; idOf: Map<BNode, numbe
     if (n.left) children.push(idOf.get(n.left)!);
     if (n.right) children.push(idOf.get(n.right)!);
     nodes[id] = { id, value: n.value, x, y, children, state: "default" };
+    walk(n.right, depth + 1);
   }
   walk(root, 0);
 

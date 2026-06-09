@@ -9,6 +9,7 @@ import LinkedListVisualizer from "@/components/LinkedListVisualizer";
 import TreeVisualizer from "@/components/TreeVisualizer";
 import StackQueueVisualizer from "@/components/StackQueueVisualizer";
 import VectorVisualizer from "@/components/VectorVisualizer";
+import BSTVisualizer from "@/components/BSTVisualizer";
 
 function VisualizerRouter({ algoId }: { algoId: string }) {
   const algo = ALGORITHMS.find((a) => a.id === algoId);
@@ -31,6 +32,9 @@ function VisualizerRouter({ algoId }: { algoId: string }) {
   }
   if (algo.category === "tree") {
     return <TreeVisualizer key={algoId} algoId={algoId} />;
+  }
+  if (algo.category === "bst") {
+    return <BSTVisualizer key={algoId} algoId={algoId} />;
   }
   if (algo.category === "stack" || algo.category === "queue") {
     return <StackQueueVisualizer key={algoId} algoId={algoId} />;

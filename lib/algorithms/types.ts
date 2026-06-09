@@ -1,6 +1,6 @@
 // ─── Shared ─────────────────────────────────────────────────────────────────
 
-export type AlgorithmCategory = "sorting" | "searching" | "graph" | "linked-list" | "stack" | "queue" | "tree" | "vector";
+export type AlgorithmCategory = "sorting" | "searching" | "graph" | "linked-list" | "stack" | "queue" | "tree" | "bst" | "vector";
 
 export interface AlgorithmInfo {
   id: string;
@@ -929,6 +929,78 @@ public:
 }`,
   },
 
-  // ── Binary Tree / BST ───────────────────────────────────────────────────────
+  // ── Binary Search Tree (BST) ──────────────────────────────────────────────────
+  {
+    id: "bst-insert",
+    name: "BST - Insert",
+    category: "bst",
+    description:
+      "Insert a value into a Binary Search Tree. Walk down from the root, going left when the value is smaller and right when it is larger, until an empty spot is found. Duplicates are ignored.",
+    timeComplexity: { best: "O(log n)", average: "O(log n)", worst: "O(n)" },
+    spaceComplexity: "O(1)",
+    cppCode: `struct Node {
+  int val;
+  Node *left, *right;
+  Node(int v) : val(v), left(nullptr), right(nullptr) {}
+};
+
+Node* insert(Node* root, int val) {
+  if (!root) return new Node(val);
+  if (val < root->val)
+    root->left = insert(root->left, val);
+  else if (val > root->val)
+    root->right = insert(root->right, val);
+  // equal -> ignore duplicates
+  return root;
+}`,
+  },
+  {
+    id: "bst-search",
+    name: "BST - Search",
+    category: "bst",
+    description:
+      "Search for a value in a Binary Search Tree. Start at the root and repeatedly compare: go left if the target is smaller, right if larger, until found or a null link is reached.",
+    timeComplexity: { best: "O(log n)", average: "O(log n)", worst: "O(n)" },
+    spaceComplexity: "O(1)",
+    cppCode: `Node* search(Node* root, int target) {
+  while (root) {
+    if (target == root->val) return root;   // found
+    root = target < root->val ? root->left   // go left
+                              : root->right;  // go right
+  }
+  return nullptr; // not found
+}`,
+  },
+  {
+    id: "bst-delete",
+    name: "BST - Delete",
+    category: "bst",
+    description:
+      "Delete a value from a Binary Search Tree. A leaf is removed directly, a node with one child is replaced by that child, and a node with two children is replaced by its in-order successor (smallest value in the right subtree).",
+    timeComplexity: { best: "O(log n)", average: "O(log n)", worst: "O(n)" },
+    spaceComplexity: "O(1)",
+    cppCode: `Node* findMin(Node* n) {
+  while (n->left) n = n->left;
+  return n;
+}
+
+Node* deleteNode(Node* root, int val) {
+  if (!root) return nullptr;
+  if (val < root->val)
+    root->left = deleteNode(root->left, val);
+  else if (val > root->val)
+    root->right = deleteNode(root->right, val);
+  else {
+    // node found
+    if (!root->left)  return root->right; // 0 or 1 child
+    if (!root->right) return root->left;
+    // two children: use in-order successor
+    Node* succ = findMin(root->right);
+    root->val = succ->val;
+    root->right = deleteNode(root->right, succ->val);
+  }
+  return root;
+}`,
+  },
 ];
 

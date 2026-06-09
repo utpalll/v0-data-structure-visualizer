@@ -43,7 +43,7 @@ export default function LinkedListVisualizer({
         .split(",")
         .map((v) => parseInt(v.trim()))
         .filter((v) => !isNaN(v))
-        .slice(0, 30);
+        .slice(0, 31);
     }
     return Array.from({ length: listSize }, () =>
       Math.floor(Math.random() * 100) + 1
@@ -344,7 +344,7 @@ export default function LinkedListVisualizer({
             <input
               type="range"
               min="3"
-              max="16"
+              max="31"
               value={listSize}
               onChange={(e) => setListSize(parseInt(e.target.value))}
               className="w-full"

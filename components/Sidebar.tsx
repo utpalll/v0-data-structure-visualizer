@@ -19,6 +19,7 @@ const CATEGORIES: { id: AlgorithmCategory; label: string; color: string; icon: s
   { id: "stack",       label: "Stack",       color: "#4ade80", icon: "stack"  },
   { id: "queue",       label: "Queue",       color: "#06b6d4", icon: "queue"  },
   { id: "tree",        label: "Tree",        color: "#f59e0b", icon: "tree"   },
+  { id: "bst",         label: "Binary Search Tree", color: "#f97316", icon: "bst" },
   { id: "vector",      label: "Vector",      color: "#14b8a6", icon: "vector" },
 ];
 
